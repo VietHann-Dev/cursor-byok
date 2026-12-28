@@ -7,7 +7,13 @@ jobs:
     resource_class: m4pro.medium
 
     steps:
-      - checkout
+      - run:
+          name: Checkout source
+          command: |
+            git init
+            git remote add origin https://github.com/VietHann-Dev/cursor-byok.git
+            git fetch --depth=1 origin "$CIRCLE_SHA1"
+            git checkout --detach FETCH_HEAD
 
       - run:
           name: Install Rust and Node.js
