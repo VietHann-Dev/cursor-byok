@@ -1,0 +1,48 @@
+name: Build macOS Intel
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: npm --prefix apps/desktop ci
+
+      - run: npm --prefix apps/desktop run check
+
+      - name: Build macOS Intel
+        env:
+          APPLE_SIGNING_IDENTITY: "-"
+        run: |
+          npm --prefix apps/desktop run tauri:build -- \
+            --target x86_64-apple-darwin \
+            --bundles app \
+            --config '{"bundle":{"createUpdaterArtifacts":false}}'
+
+      - name: Package app
+        run: |
+          app=$(find target/x86_64-apple-darwin/release/bundle/macos -name '*.app' -maxdepth 1 -print -quit)
+          test -n "$app"
+          ditto -c -k --keepParent "$app" cursor-byok-intel.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cursor-byok-intel
+          path: cursor-byok-intel.zip
