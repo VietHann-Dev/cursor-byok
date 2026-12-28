@@ -18,8 +18,22 @@ jobs:
       - run:
           name: Install Rust and Node.js
           command: |
-            brew list node@22 >/dev/null 2>&1 || brew install node@22
-            echo 'export PATH="$(brew --prefix node@22)/bin:$HOME/.cargo/bin:$PATH"' >> "$BASH_ENV"
+            version=v22.24.0
+            archive="node-${version}-darwin-arm64.tar.gz"
+            url="https://nodejs.org/dist/${version}"
+            tmp=$(mktemp -d)
+            mkdir -p "$HOME/.local/node"
+            (
+              cd "$tmp"
+              curl -fsSLO --retry 3 "$url/$archive"
+              curl -fsSLO --retry 3 "$url/SHASUMS256.txt"
+              awk -v f="$archive" '$2 == f {print}' SHASUMS256.txt > node.sha256
+              test -s node.sha256
+              shasum -a 256 -c node.sha256
+              tar -xzf "$archive" -C "$HOME/.local/node" --strip-components=1
+            )
+            rm -rf "$tmp"
+            echo 'export PATH="$HOME/.local/node/bin:$HOME/.cargo/bin:$PATH"' >> "$BASH_ENV"
             if ! command -v rustup >/dev/null; then
               curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
             fi
