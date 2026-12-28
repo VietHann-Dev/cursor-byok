@@ -1,0 +1,6 @@
+mkdir -p .circleci
+pbpaste > .circleci/config.yml
+
+git add .circleci/config.yml
+git commit -m "ci: add CircleCI macOS build"
+git push origin main
