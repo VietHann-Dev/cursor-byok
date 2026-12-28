@@ -125,10 +125,12 @@ export async function accountIdentity(
   accountId?: string | null,
 ): Promise<{ key: string; displayName: string }> {
   const payload = decodeJwtPayload(accessToken);
-  const identity = accountId ?? chatGptAccountId(accessToken) ??
-    claim(payload, "sub") ??
-    claim(payload, "email") ??
-    await tokenFingerprint(accessToken);
+  const workspaceId = accountId ?? chatGptAccountId(accessToken);
+  const auth = object(payload?.["https://api.openai.com/auth"]);
+  const userId = text(auth?.chatgpt_user_id) ?? claim(payload, "sub");
+  const identity = workspaceId && userId
+    ? `${encodeURIComponent(workspaceId)}:${encodeURIComponent(userId)}`
+    : workspaceId ?? userId ?? claim(payload, "email") ?? await tokenFingerprint(accessToken);
   const displayName = claim(payload, "email") ??
     profileEmail(payload) ??
     claim(payload, "preferred_username") ??
