@@ -11,6 +11,7 @@ async page => {
     { value: "en-US", label: "English", locale: "en-US", header: "Time" },
     { value: "pt-BR", label: "Português (Brasil)", locale: "pt-BR", header: "Horário" },
     { value: "ru-RU", label: "Русский", locale: "ru-RU", header: "Время" },
+    { value: "vi-VN", label: "Tiếng Việt", locale: "vi-VN", header: "Thời gian" },
     { value: "zh-CN", label: "简体中文", locale: "zh-CN", header: "时间" },
     { value: "system", label: null, locale: "en-US", header: "Time" },
   ];
@@ -58,7 +59,7 @@ async page => {
     await page.evaluate(() => { location.hash = "#/settings"; });
     const current = await page.locator("html").getAttribute("lang");
     const languageControl = { "en-US": "Display language", "pt-BR": "Idioma da interface",
-      "ru-RU": "Язык интерфейса", "zh-CN": "界面语言" }[current];
+      "ru-RU": "Язык интерфейса", "vi-VN": "Ngôn ngữ giao diện", "zh-CN": "界面语言" }[current];
     await page.getByRole("button", { name: languageControl, exact: true }).click();
     // The system case follows explicit Chinese, so this option is displayed in Chinese.
     const option = mode.label ?? "跟随系统";

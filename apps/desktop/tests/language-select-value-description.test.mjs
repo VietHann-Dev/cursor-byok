@@ -25,6 +25,7 @@ const locales = {
   "en-US": ["enUS", "Use system language", "English", "Display language"],
   "pt-BR": ["ptBR", "Seguir o sistema", "Português (Brasil)", "Idioma da interface"],
   "ru-RU": ["ruRU", "Как в системе", "Русский", "Язык интерфейса"],
+  "vi-VN": ["viVN", "Theo ngôn ngữ hệ thống", "Tiếng Việt", "Ngôn ngữ giao diện"],
 };
 const dictionaries = Object.fromEntries(await Promise.all(Object.entries(locales).map(async ([locale, [dep]]) =>
   [dep, JSON.parse(await readFile(new URL("i18n/locales/" + locale + ".json", source), "utf8"))]

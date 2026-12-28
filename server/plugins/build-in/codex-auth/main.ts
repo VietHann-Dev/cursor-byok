@@ -15,7 +15,7 @@ export default defineProviderPlugin({
   providers: [codexProvider, codexWebSocketProvider],
   resources: [{
     type: RESOURCE_TYPE,
-    displayName: { "en-US": "ChatGPT accounts", "zh-CN": "ChatGPT 账号" },
+    displayName: { "en-US": "ChatGPT accounts", "zh-CN": "ChatGPT 账号", "vi-VN": "Tài khoản ChatGPT" },
     add: [codexDeviceOAuth],
     import: credentialImport,
     present: presentAccount,

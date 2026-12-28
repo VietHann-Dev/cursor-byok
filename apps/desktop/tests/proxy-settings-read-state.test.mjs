@@ -19,7 +19,7 @@ const loadLocale = await load("i18n/runtime.ts", "({t,setRuntimeLocale})");
 const Button = (await load("shared/ui/Button.tsx", "Button"))({ controls: {} });
 const TextInput = (await load("shared/ui/FormControls.tsx", "TextInput"))({ styles: {} });
 const dictionaries = Object.fromEntries(await Promise.all(
-  [["zhCN", "zh-CN"], ["enUS", "en-US"], ["ptBR", "pt-BR"], ["ruRU", "ru-RU"]].map(async ([key, locale]) => [
+  [["zhCN", "zh-CN"], ["enUS", "en-US"], ["ptBR", "pt-BR"], ["ruRU", "ru-RU"], ["viVN", "vi-VN"]].map(async ([key, locale]) => [
     key, JSON.parse(await readFile(new URL("i18n/locales/" + locale + ".json", src), "utf8")),
   ])
 ));
@@ -243,11 +243,12 @@ test("obsolete failure cannot alert or stop a newer in-flight proxy read", async
   assert.equal(f.writes(), 0);
 });
 
-test("first-read failure and its named Retry use the four existing translations", async () => {
+test("first-read failure and its named Retry use all supported translations", async () => {
   for (const [locale, error, retry] of [
     ["zh-CN", "来源不可用", "刷新: 代理设置"], ["en-US", "Source unavailable", "Refresh: Proxy settings"],
     ["pt-BR", "Origem indisponível", "Atualizar: Configurações de proxy"],
     ["ru-RU", "Источник недоступен", "Обновить: Настройки прокси"],
+    ["vi-VN", "Nguồn không khả dụng", "Làm mới: Cài đặt proxy"],
   ]) {
     const f = fixture(locale);
     f.view();

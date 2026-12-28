@@ -436,6 +436,7 @@ export function SettingsPage() {
                 locale === "zh-CN" ? "简体中文"
                 : locale === "pt-BR" ? "Português (Brasil)"
                 : locale === "ru-RU" ? "Русский"
+                : locale === "vi-VN" ? "Tiếng Việt"
                 : "English",
             })}</small>
           </div>
@@ -450,6 +451,7 @@ export function SettingsPage() {
                 { value: "en-US", label: "English" },
                 { value: "pt-BR", label: "Português (Brasil)" },
                 { value: "ru-RU", label: "Русский" },
+                { value: "vi-VN", label: "Tiếng Việt" },
               ]}
               onChange={(value) => setLocalePreference(value as LocalePreference)}
             />

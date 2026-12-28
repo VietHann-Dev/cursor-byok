@@ -4,9 +4,9 @@ import { formatCompactInteger, formatInteger, formatMetricCount, formatPercentag
 
 test("plugin credits retain small amounts without displaying floating point noise", () => {
   try {
-    for (const locale of ["zh-CN", "en-US", "pt-BR", "ru-RU"]) {
+    for (const locale of ["zh-CN", "en-US", "pt-BR", "ru-RU", "vi-VN"]) {
       setNumberFormatLocale(locale);
-      const decimal = locale === "pt-BR" || locale === "ru-RU" ? "," : ".";
+      const decimal = locale === "pt-BR" || locale === "ru-RU" || locale === "vi-VN" ? "," : ".";
       assert.deepEqual(
         [0, 7, 0.25, 97.75, 0.1 + 0.2, 0.00000123].map(formatMetricCount),
         ["0", "7", "0.25", "97.75", "0.3", "0.00000123"].map((value) => value.replace(".", decimal)),
@@ -21,9 +21,9 @@ test("plugin credits retain small amounts without displaying floating point nois
 
 test("remaining percentages preserve real endpoints and use the active decimal separator", () => {
   try {
-    for (const locale of ["zh-CN", "en-US", "pt-BR", "ru-RU"]) {
+    for (const locale of ["zh-CN", "en-US", "pt-BR", "ru-RU", "vi-VN"]) {
       setNumberFormatLocale(locale);
-      const decimal = locale === "pt-BR" || locale === "ru-RU" ? "," : ".";
+      const decimal = locale === "pt-BR" || locale === "ru-RU" || locale === "vi-VN" ? "," : ".";
       assert.deepEqual(
         [0, 0.001, 0.01, 0.4, 12.5, 100 - 99.9, 99.8, 99.99, 99.999, 100].map(formatPercentageValue),
         ["0", "<0.01", "0.01", "0.4", "12.5", "0.1", "99.8", "99.99", ">99.99", "100"]
@@ -41,6 +41,7 @@ test("exact and compact counts follow the active display language", () => {
     for (const [locale, full, compact] of [
       ["en-US", "1,234,567", "1.2M"],
       ["pt-BR", "1.234.567", "1,2M"],
+      ["vi-VN", "1.234.567", "1,2M"],
       ["ru-RU", "1\u00a0234\u00a0567", "1,2M"],
       ["zh-CN", "1,234,567", "1.2M"],
       ["pt-BR", "1.234.567", "1,2M"],

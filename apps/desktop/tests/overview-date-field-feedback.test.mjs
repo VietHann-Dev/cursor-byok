@@ -15,9 +15,9 @@ const { code } = await transformWithOxc(read(filter), filter, {
 const detach = js => js.replace(/^import [^\n]+;\s*$/gm, "").replace(/^export function /gm, "function ");
 const component = detach(code) + "\nOverviewTimeRangeFilter";
 const runtime = detach(stripTypeScriptTypes(read("../src/i18n/runtime.ts"))) + "\n({ setRuntimeLocale, t })";
-const locales = ["zh-CN", "en-US", "pt-BR", "ru-RU"];
+const locales = ["zh-CN", "en-US", "pt-BR", "ru-RU", "vi-VN"];
 const dictionaries = Object.fromEntries(locales.map((locale, i) => [
-  ["zhCN", "enUS", "ptBR", "ruRU"][i], JSON.parse(read("../src/i18n/locales/" + locale + ".json")),
+  ["zhCN", "enUS", "ptBR", "ruRU", "viVN"][i], JSON.parse(read("../src/i18n/locales/" + locale + ".json")),
 ]));
 const apply = read("../src/features/home/HomePage.tsx").match(/const resolveCustomRange = \(\) => \{[\s\S]*?const applyCustom = [\s\S]*?\n  \};/)?.[0];
 assert(apply);
@@ -70,7 +70,7 @@ function expectIssue(view, input, source, locale) {
 
 const startText = "2026-04-30T12:34:56.125";
 const endText = "2026-04-30T12:34:56.126";
-test("each invalid field describes its own reason in all four locales", () => {
+test("each invalid field describes its own reason in all supported locales", () => {
   for (const locale of locales) {
     const bad = view(locale, "  ", "not a date");
     assert.equal(bad.button("应用").props.disabled, true);

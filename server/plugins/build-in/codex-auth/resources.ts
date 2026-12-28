@@ -382,7 +382,7 @@ async function fetchResetCredits(
       fields: resetType
         ? [{
           id: "reset-type",
-          label: { "en-US": "Reset type", "zh-CN": "重置类型" },
+          label: { "en-US": "Reset type", "zh-CN": "重置类型", "vi-VN": "Loại đặt lại" },
           value: resetType,
         }]
         : [],
@@ -428,6 +428,7 @@ function actionDescription(availableCount: number): ResourceActionResult["descri
   return {
     "en-US": `${availableCount} reset card${availableCount === 1 ? "" : "s"} available`,
     "zh-CN": `可用重置卡 ${availableCount} 张`,
+    "vi-VN": `Có ${availableCount} thẻ đặt lại khả dụng`,
   };
 }
 
@@ -438,7 +439,7 @@ async function listResetCards(
 ): Promise<ResourceActionResult> {
   const result = await fetchResetCredits(accountData(resource), context);
   return {
-    title: { "en-US": "Codex reset cards", "zh-CN": "Codex 重置卡" },
+    title: { "en-US": "Codex reset cards", "zh-CN": "Codex 重置卡", "vi-VN": "Thẻ đặt lại Codex" },
     description: actionDescription(result.availableCount),
     cards: result.cards,
   };
@@ -494,7 +495,7 @@ async function consumeResetCard(
   };
   const refreshed = await fetchResetCredits(accountData(refreshedResource), context);
   return {
-    title: { "en-US": "Codex reset card used", "zh-CN": "Codex 重置卡已使用" },
+    title: { "en-US": "Codex reset card used", "zh-CN": "Codex 重置卡已使用", "vi-VN": "Đã dùng thẻ đặt lại Codex" },
     description: actionDescription(refreshed.availableCount),
     cards: refreshed.cards,
     patch: withCardExpiry(refreshedResource, patch, refreshed),
@@ -503,10 +504,11 @@ async function consumeResetCard(
 
 export const listResetCardsAction: ResourceAction = {
   id: LIST_RESET_CARDS_ACTION_ID,
-  displayName: { "en-US": "View reset cards", "zh-CN": "查看重置卡" },
+  displayName: { "en-US": "View reset cards", "zh-CN": "查看重置卡", "vi-VN": "Xem thẻ đặt lại" },
   description: {
     "en-US": "List available Codex reset cards.",
     "zh-CN": "查看当前账号的 Codex 重置卡。",
+    "vi-VN": "Liệt kê thẻ đặt lại Codex khả dụng của tài khoản hiện tại.",
   },
   target: "resource",
   run: listResetCards,
@@ -514,10 +516,11 @@ export const listResetCardsAction: ResourceAction = {
 
 export const consumeResetCardAction: ResourceAction = {
   id: CONSUME_RESET_CARD_ACTION_ID,
-  displayName: { "en-US": "Use reset card", "zh-CN": "使用重置卡" },
+  displayName: { "en-US": "Use reset card", "zh-CN": "使用重置卡", "vi-VN": "Dùng thẻ đặt lại" },
   description: {
     "en-US": "Redeem one available Codex reset card.",
     "zh-CN": "消耗一张可用的 Codex 重置卡。",
+    "vi-VN": "Sử dụng một thẻ đặt lại Codex khả dụng.",
   },
   target: "card",
   destructive: true,
@@ -537,7 +540,7 @@ export function presentAccount(resource: ResourceSnapshot): ResourceView {
   if (weekly && weekly.remainingPercent !== null) {
     metrics.push({
       id: "weekly",
-      label: { "en-US": "Weekly quota", "zh-CN": "周额度" },
+      label: { "en-US": "Weekly quota", "zh-CN": "周额度", "vi-VN": "Hạn mức tuần" },
       unit: "percent",
       value: weekly.remainingPercent,
       ...(weekly.resetAtMs !== null ? { resetAtMs: weekly.resetAtMs } : {}),
@@ -547,7 +550,7 @@ export function presentAccount(resource: ResourceSnapshot): ResourceView {
   if (fiveHour && fiveHour.remainingPercent !== null) {
     metrics.push({
       id: "five-hour",
-      label: { "en-US": "5-hour window", "zh-CN": "5 小时窗口" },
+      label: { "en-US": "5-hour window", "zh-CN": "5 小时窗口", "vi-VN": "Khung 5 giờ" },
       unit: "percent",
       value: fiveHour.remainingPercent,
       ...(fiveHour.resetAtMs !== null ? { resetAtMs: fiveHour.resetAtMs } : {}),
@@ -559,7 +562,7 @@ export function presentAccount(resource: ResourceSnapshot): ResourceView {
     const duration = windowDuration(seconds);
     metrics.push({
       id: `window-${seconds}-${index}`,
-      label: { "en-US": `${duration} window`, "zh-CN": `${duration} 窗口` },
+      label: { "en-US": `${duration} window`, "zh-CN": `${duration} 窗口`, "vi-VN": `Khung ${duration}` },
       unit: "percent",
       value: window.remainingPercent,
       ...(window.resetAtMs !== null ? { resetAtMs: window.resetAtMs } : {}),
@@ -569,7 +572,7 @@ export function presentAccount(resource: ResourceSnapshot): ResourceView {
   if (resetCreditsAvailable !== null && resetCreditsAvailable !== undefined) {
     metrics.push({
       id: "reset-credits",
-      label: { "en-US": "Reset cards", "zh-CN": "重置卡" },
+      label: { "en-US": "Reset cards", "zh-CN": "重置卡", "vi-VN": "Thẻ đặt lại" },
       unit: "count",
       value: resetCreditsAvailable,
       ...(data.quota?.resetCreditsNextExpiryAtMs !== undefined
@@ -737,10 +740,12 @@ export const credentialImport: ResourceImportSupport = {
   displayName: {
     "en-US": "Import Codex credentials",
     "zh-CN": "导入 Codex 凭证",
+    "vi-VN": "Nhập thông tin xác thực Codex",
   },
   description: {
     "en-US": "Import one or more Codex JSON credential files.",
     "zh-CN": "导入一个或多个 Codex JSON 凭证文件。",
+    "vi-VN": "Nhập một hoặc nhiều tệp JSON xác thực Codex.",
   },
   accept: [".json"],
   multiple: true,

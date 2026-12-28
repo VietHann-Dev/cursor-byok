@@ -15,7 +15,7 @@ let initialized = false;
 let snapshot: I18nSnapshot = { preference: "system", locale: "en-US" };
 
 function isLocale(value: string | null): value is Locale {
-  return value === "zh-CN" || value === "en-US" || value === "pt-BR" || value === "ru-RU";
+  return value === "zh-CN" || value === "en-US" || value === "pt-BR" || value === "ru-RU" || value === "vi-VN";
 }
 
 export function resolveSystemLocale(
@@ -27,6 +27,7 @@ export function resolveSystemLocale(
   if (normalized === "zh" || normalized.startsWith("zh-")) return "zh-CN";
   if (normalized === "pt" || normalized.startsWith("pt-")) return "pt-BR";
   if (normalized === "ru" || normalized.startsWith("ru-")) return "ru-RU";
+  if (normalized === "vi" || normalized.startsWith("vi-")) return "vi-VN";
   if (normalized === "en" || normalized.startsWith("en-")) return "en-US";
   return "en-US";
 }

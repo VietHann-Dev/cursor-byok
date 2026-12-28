@@ -226,3 +226,35 @@ Deno.test("successful direct token response still returns an account draft", asy
   equal(result.status, "completed");
   equal(calls, 1);
 });
+
+Deno.test("generic pending errors keep the same device session until authorization succeeds", async () => {
+  const replies = [
+    response(403, { error: { type: "invalid_request_error", code: null, message: "Device authorization is pending. Please try again." } }),
+    response(400, { error: "invalid_request", error_description: "Authorization is pending" }),
+    response(404, { error: { code: "not_found", message: "Device authorization is pending" } }),
+    response(403, { error: "Device authorization is pending. Please try again." }),
+    response(200, { access_token: "synthetic-token", error: null }),
+  ];
+  const ctx = context((_url, options) => {
+    const request = JSON.parse(String(options?.body));
+    equal(request.device_auth_id, session.deviceAuthId);
+    equal(request.user_code, session.userCode);
+    return Promise.resolve(replies.shift()!);
+  });
+  for (let i = 0; i < 4; i++) equal((await codexDeviceOAuth.poll(session, ctx)).status, "pending");
+  equal((await codexDeviceOAuth.poll(session, ctx)).status, "completed");
+  equal(replies.length, 0);
+});
+
+Deno.test("pending wording does not override explicit OAuth errors or unexpected HTTP failures", async () => {
+  for (const [status, error] of [
+    [400, { code: "invalid_client", message: "Device authorization is pending" }],
+    [403, { code: "invalid_grant", message: "Device authorization is pending" }],
+    [403, { code: "invalid_request_error", message: "Invalid device code" }],
+    [401, { type: "invalid_request_error", message: "Device authorization is pending" }],
+    [500, { type: "invalid_request_error", message: "Device authorization is pending" }],
+  ] as const) {
+    const result = await codexDeviceOAuth.poll(session, context(() => Promise.resolve(response(status, { error }))));
+    equal(result.status, "failed");
+  }
+});

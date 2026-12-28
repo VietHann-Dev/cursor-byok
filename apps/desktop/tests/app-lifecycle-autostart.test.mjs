@@ -25,7 +25,7 @@ const Switch = (await load("shared/ui/Switch.tsx", "Switch"))({ styles });
 const Button = (await load("shared/ui/Button.tsx", "Button"))({ controls: styles });
 const loadCard = await load("features/settings/AppLifecycleSettingsCard.tsx", "AppLifecycleSettingsCard");
 const dictionaries = Object.fromEntries(await Promise.all(
-  ["zh-CN", "en-US", "pt-BR", "ru-RU"].map(async locale => [
+  ["zh-CN", "en-US", "pt-BR", "ru-RU", "vi-VN"].map(async locale => [
     locale, JSON.parse(await readFile(new URL("i18n/locales/" + locale + ".json", src), "utf8")),
   ])
 ));
@@ -91,7 +91,7 @@ function fixture({ native = true, locale = "zh-CN", dock = false } = {}) {
   const reads = [], writes = [], notifications = [];
   const { t, setRuntimeLocale } = loadI18n({
     zhCN: dictionaries["zh-CN"], enUS: dictionaries["en-US"],
-    ptBR: dictionaries["pt-BR"], ruRU: dictionaries["ru-RU"],
+    ptBR: dictionaries["pt-BR"], ruRU: dictionaries["ru-RU"], viVN: dictionaries["vi-VN"],
   });
   setRuntimeLocale(locale);
   const message = text => notifications.push(text);
@@ -299,12 +299,13 @@ test("Web stays disabled with no native autostart request, retry or silent-start
   assert.equal(f.writes.length, 0);
 });
 
-test("unknown and Retry use the existing localized messages in all four supported locales", async () => {
+test("unknown and Retry use the existing localized messages in all supported locales", async () => {
   for (const [locale, status, retry] of [
     ["zh-CN", "来源不可用", "刷新"],
     ["en-US", "Source unavailable", "Refresh"],
     ["pt-BR", "Origem indisponível", "Atualizar"],
     ["ru-RU", "Источник недоступен", "Обновить"],
+    ["vi-VN", "Nguồn không khả dụng", "Làm mới"],
   ]) {
     const f = fixture({ locale });
     try {
@@ -413,6 +414,7 @@ test("the read-only Refresh is named for Launch at login in all locales", async 
     ["en-US", "Refresh", "Launch at login"],
     ["pt-BR", "Atualizar", "Iniciar com o sistema"],
     ["ru-RU", "Обновить", "Запуск при входе"],
+    ["vi-VN", "Làm mới", "Khởi động khi đăng nhập"],
   ]) {
     const f = fixture({ locale });
     try {

@@ -50,14 +50,16 @@ function parseSession(value: JsonValue): Session {
 
 function errorCode(body: Record<string, unknown>): string {
   const error = body.error;
-  if (typeof error === "string") return error;
+  if (typeof error === "string") return error.trim().toLowerCase();
   const nested = object(error);
-  return text(nested?.code ?? nested?.type ?? body.status ?? body.state) ?? "";
+  return (text(nested?.code) ?? text(nested?.type) ?? text(body.code) ??
+    text(body.status) ?? text(body.state) ?? "").toLowerCase();
 }
 
 function errorMessage(body: Record<string, unknown>): string | null {
   const error = object(body.error);
-  return text(body.error_description ?? body.message ?? error?.message);
+  return text(body.error_description) ?? text(body.message) ?? text(error?.message) ??
+    (typeof body.error === "string" && pendingMessage(body.error) ? body.error : null);
 }
 
 function pendingMessage(message: string): boolean {
@@ -166,7 +168,16 @@ async function poll(sessionValue: JsonValue, context: PluginContext): Promise<OA
   if (
     ["authorization_pending", "pending", "waiting", "in_progress", "device_authorization_pending"]
       .includes(code) ||
-    (!code && message !== null && pendingMessage(message))
+    (!code && message !== null && pendingMessage(message)) ||
+    // OpenAI can wrap the pending state in a generic request error. Do not
+    // terminate the device session while the user is entering the code.
+    ([400, 403, 404].includes(response.status) &&
+      (
+        ["invalid_request_error", "invalid_request", "request_error", "bad_request", "forbidden",
+          "not_found", "pending_authorization"].includes(code) ||
+        code === "device authorization is pending. please try again." ||
+        code === "device authorization is pending"
+      ) && message !== null && pendingMessage(message))
   ) {
     return { status: "pending" };
   }
@@ -222,10 +233,12 @@ export const codexDeviceOAuth: OAuth2AddMethod = {
   displayName: {
     "en-US": "Sign in with ChatGPT",
     "zh-CN": "使用 ChatGPT 登录",
+    "vi-VN": "Đăng nhập bằng ChatGPT",
   },
   description: {
     "en-US": "Authorize this device with OpenAI, then add the resulting ChatGPT account.",
     "zh-CN": "在 OpenAI 完成设备授权后,自动添加对应的 ChatGPT 账号。",
+    "vi-VN": "Xác thực thiết bị với OpenAI, sau đó thêm tài khoản ChatGPT tương ứng.",
   },
   begin,
   poll,

@@ -29,3 +29,8 @@ test("English fallback accepts differently cased tags before using the first ent
   assert.equal(pluginText("fixed", "pt-BR"), "fixed");
   assert.equal(pluginText(null, "pt-BR"), "");
 });
+
+test("Vietnamese plugin text wins with English fallback", () => {
+  assert.equal(pluginText({ "en-US": "Sign in", "vi-vn": "Đăng nhập" }, "vi-VN"), "Đăng nhập");
+  assert.equal(pluginText({ "en-US": "Sign in", "zh-CN": "登录" }, "vi-VN"), "Sign in");
+});

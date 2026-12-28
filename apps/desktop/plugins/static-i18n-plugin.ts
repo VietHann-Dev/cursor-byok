@@ -9,7 +9,7 @@ import { normalizePath, type Plugin } from "vite"
 const traverse = traverseModule.default ?? traverseModule
 
 const SOURCE_LOCALE = "zh-CN"
-const SUPPORTED_LOCALES = ["zh-CN", "en-US", "pt-BR", "ru-RU"]
+const SUPPORTED_LOCALES = ["zh-CN", "en-US", "pt-BR", "ru-RU", "vi-VN"]
 const CHINESE_SOURCE_PATTERN = /[\u3400-\u9fff]/u
 const PLACEHOLDER_PATTERN = /\{([A-Za-z_][A-Za-z0-9_]*)\}/g
 const RUNTIME_IMPORT = 'import { t } from "/src/i18n/runtime";'

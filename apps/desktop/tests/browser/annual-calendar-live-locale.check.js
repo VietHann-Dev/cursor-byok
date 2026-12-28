@@ -7,6 +7,7 @@ async page => {
     "zh-CN": ["简体中文", "系统设置", "界面语言", "数据概览", "过去一年的 Token 用量", "Token 用量：{tokens}"],
     "ru-RU": ["Русский", "Системные настройки", "Язык интерфейса", "Обзор", "Использование токенов за прошедший год", "Использование токенов: {tokens}"],
     "pt-BR": ["Português (Brasil)", "Configurações do sistema", "Idioma da interface", "Visão geral", "Uso de tokens no último ano", "Uso de tokens: {tokens}"],
+    "vi-VN": ["Tiếng Việt", "Cài đặt hệ thống", "Ngôn ngữ giao diện", "Tổng quan", "Token sử dụng trong năm qua", "Token sử dụng: {tokens}"],
     "en-US": ["English", "System settings", "Display language", "Overview", "Token usage over the past year", "Token usage: {tokens}"],
   };
   const count = index => {
@@ -19,7 +20,7 @@ async page => {
   const sessionMarker = await page.evaluate(() => window.annualLocaleTestMarker = Math.random());
   let current="zh-CN";
   const results=[];
-  for(const next of ["zh-CN","ru-RU","pt-BR","en-US","zh-CN"]){
+  for(const next of ["zh-CN","ru-RU","pt-BR","vi-VN","en-US","zh-CN"]){
     if(next!==current){
       await page.getByRole("link",{name:labels[current][1],exact:true}).click();
       await page.getByRole("button",{name:labels[current][2],exact:true}).click();

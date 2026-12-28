@@ -71,7 +71,7 @@ const cases = [
   ["after daylight transition", 1772964001000, "2026-03-08 10:00:01", "2026-03-08 03:00:01"],
   ["epoch zero", 0, "1970-01-01 00:00:00", "1969-12-31 16:00:00"],
 ];
-const supported = ["en-US", "pt-BR", "ru-RU", "zh-CN"];
+const supported = ["en-US", "pt-BR", "ru-RU", "vi-VN", "zh-CN"];
 const systemZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 assert.deepEqual(Intl.DateTimeFormat.supportedLocalesOf(supported), supported);
 

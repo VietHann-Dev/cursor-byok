@@ -2,8 +2,9 @@ import zhCN from "./locales/zh-CN.json";
 import enUS from "./locales/en-US.json";
 import ptBR from "./locales/pt-BR.json";
 import ruRU from "./locales/ru-RU.json";
+import viVN from "./locales/vi-VN.json";
 
-export type Locale = "zh-CN" | "en-US" | "pt-BR" | "ru-RU";
+export type Locale = "zh-CN" | "en-US" | "pt-BR" | "ru-RU" | "vi-VN";
 export type CommitPromptLocale = "zh-CN" | "en-US";
 
 export function commitPromptLocale(locale: Locale): CommitPromptLocale {
@@ -19,6 +20,7 @@ const localeMessages: Record<Locale, Record<string, string>> = {
   "en-US": enUS as Record<string, string>,
   "pt-BR": ptBR as Record<string, string>,
   "ru-RU": ruRU as Record<string, string>,
+  "vi-VN": viVN as Record<string, string>,
 };
 
 let currentMessages: Record<string, string> = {};
