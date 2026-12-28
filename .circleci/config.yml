@@ -1,6 +1,52 @@
-mkdir -p .circleci
-pbpaste > .circleci/config.yml
+version: 2.1
 
-git add .circleci/config.yml
-git commit -m "ci: add CircleCI macOS build"
-git push origin main
+jobs:
+  build-macos-intel:
+    macos:
+      xcode: "26.4.1"
+    resource_class: m4pro.medium
+
+    steps:
+      - checkout
+
+      - run:
+          name: Install Rust and Node.js
+          command: |
+            brew list node@22 >/dev/null 2>&1 || brew install node@22
+            echo 'export PATH="$(brew --prefix node@22)/bin:$HOME/.cargo/bin:$PATH"' >> "$BASH_ENV"
+            if ! command -v rustup >/dev/null; then
+              curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+            fi
+            source "$BASH_ENV"
+            rustup target add x86_64-apple-darwin
+
+      - run:
+          name: Install dependencies
+          command: npm --prefix apps/desktop ci
+
+      - run:
+          name: Build Intel application
+          command: |
+            export APPLE_SIGNING_IDENTITY="-"
+            npm --prefix apps/desktop run tauri:build -- \
+              --target x86_64-apple-darwin \
+              --bundles app \
+              --config '{"bundle":{"createUpdaterArtifacts":false}}'
+
+      - run:
+          name: Package application
+          command: |
+            app=$(find target/x86_64-apple-darwin/release/bundle/macos -maxdepth 1 -name '*.app' -print -quit)
+            test -n "$app"
+            ditto -c -k --keepParent "$app" cursor-byok-intel.zip
+
+      - store_artifacts:
+          path: cursor-byok-intel.zip
+
+workflows:
+  build:
+    jobs:
+      - build-macos-intel:
+          filters:
+            branches:
+              only: main
